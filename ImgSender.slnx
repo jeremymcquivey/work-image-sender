@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ImgSender.Core/ImgSender.Core.csproj" />
+    <Project Path="src/ImgSender/ImgSender.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ImgSender.Core.Tests/ImgSender.Core.Tests.csproj" />
+  </Folder>
+</Solution>

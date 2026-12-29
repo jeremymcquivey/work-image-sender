@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="ImgSender.Pages.SendPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:ImgSender.Pages"
+    xmlns:photos="clr-namespace:ImgSender.Core.Photos;assembly=ImgSender.Core"
+    Title="Send"
+    Shell.TabBarIsVisible="False">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="12">
+                <VerticalStackLayout x:Name="Form" Spacing="12">
+                    <CollectionView x:Name="Strip" HeightRequest="150">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="6" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="photos:Photo">
+                                <Image Source="{Binding ThumbnailPath}" Aspect="AspectFill" WidthRequest="150" HeightRequest="150">
+                                    <Image.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnPhotoTapped" />
+                                    </Image.GestureRecognizers>
+                                </Image>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                    <Label Text="Tap a photo to leave it out." Opacity="0.7" />
+
+                    <Entry x:Name="RepairOrder" Placeholder="RO#" Keyboard="Numeric" />
+                    <Editor x:Name="Description" Placeholder="Description" AutoSize="TextChanges" MinimumHeightRequest="80" />
+
+                    <VerticalStackLayout x:Name="Recipients">
+                        <BindableLayout.EmptyView>
+                            <Label Text="Add people on the Coworkers tab first." />
+                        </BindableLayout.EmptyView>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="pages:RecipientRow">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <CheckBox IsChecked="{Binding IsPicked}" />
+                                    <Label Grid.Column="1" Text="{Binding Coworker.Name}" FontSize="18" VerticalOptions="Center">
+                                        <Label.GestureRecognizers>
+                                            <TapGestureRecognizer Tapped="OnRecipientTapped" />
+                                        </Label.GestureRecognizers>
+                                    </Label>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+
+                <Label x:Name="Status" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Button x:Name="SendButton" Grid.Row="1" Margin="16" Text="Send" Clicked="OnSendClicked" />
+    </Grid>
+</ContentPage>

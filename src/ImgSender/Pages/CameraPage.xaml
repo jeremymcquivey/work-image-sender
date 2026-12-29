@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="ImgSender.Pages.CameraPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    Title="Camera"
+    BackgroundColor="Black"
+    Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="*,Auto,Auto">
+        <toolkit:CameraView x:Name="Camera" ErrorOccurred="OnCameraError" />
+
+        <Label x:Name="Status" Grid.Row="1" Padding="12,8" TextColor="White" HorizontalTextAlignment="Center" />
+
+        <Grid Grid.Row="2" Padding="16,8,16,20" ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
+            <VerticalStackLayout Spacing="8" VerticalOptions="Center">
+                <Button x:Name="LightButton" Text="Flash off" Clicked="OnLightClicked"
+                        BackgroundColor="#333333" TextColor="White" />
+                <Button x:Name="ZoomButton" Text="1×" Clicked="OnZoomClicked"
+                        BackgroundColor="#333333" TextColor="White" />
+            </VerticalStackLayout>
+            <Button x:Name="Shutter" Grid.Column="1" Clicked="OnShutterClicked" SemanticProperties.Description="Take photo"
+                    WidthRequest="84" HeightRequest="84" CornerRadius="42"
+                    BackgroundColor="White" BorderColor="#888888" BorderWidth="5" VerticalOptions="Center" />
+            <Button x:Name="SendButton" Grid.Column="2" Clicked="OnSendClicked" VerticalOptions="Center" />
+        </Grid>
+    </Grid>
+</ContentPage>

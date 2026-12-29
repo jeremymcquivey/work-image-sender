@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<!-- Android only for now. For iOS, add net11.0-ios and implement IPhotoResizer, IContactPicker and IMessageSender there. -->
+		<TargetFrameworks>net11.0-android</TargetFrameworks>
+		<OutputType>Exe</OutputType>
+		<RootNamespace>ImgSender</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<!-- CommunityToolkit.Maui.Camera 9 needs at least this version. -->
+		<MauiVersion>11.0.10</MauiVersion>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+		<ApplicationTitle>Image Sender</ApplicationTitle>
+		<ApplicationId>app.imgsender</ApplicationId>
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+
+		<SupportedOSPlatformVersion>31.0</SupportedOSPlatformVersion>
+		<!-- Real phones are arm64; Debug keeps every architecture so emulators work. -->
+		<RuntimeIdentifiers Condition="'$(Configuration)' == 'Release'">android-arm64</RuntimeIdentifiers>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0B0F1A" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#05070D" BaseSize="288,288" />
+		<MauiFont Include="Resources\Fonts\*" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
+		<PackageReference Include="CommunityToolkit.Maui.Camera" Version="9.0.0" />
+		<ProjectReference Include="..\ImgSender.Core\ImgSender.Core.csproj" />
+	</ItemGroup>
+
+</Project>

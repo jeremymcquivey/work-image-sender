@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="ImgSender.Pages.PhotosPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:ImgSender.Pages"
+    Title="Photos">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Empty folder" Clicked="OnEmptyClicked" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="*,Auto,Auto">
+        <CollectionView x:Name="List">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="3" HorizontalItemSpacing="2" VerticalItemSpacing="2" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <Label Text="No photos" HorizontalOptions="Center" VerticalOptions="Center" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="pages:PhotoRow">
+                    <Grid HeightRequest="130" Padding="5" BackgroundColor="Transparent">
+                        <Grid.Triggers>
+                            <DataTrigger TargetType="Grid" Binding="{Binding IsSelected}" Value="True">
+                                <Setter Property="BackgroundColor" Value="DodgerBlue" />
+                            </DataTrigger>
+                        </Grid.Triggers>
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnPhotoTapped" />
+                            <LongPressGestureRecognizer LongPressed="OnPhotoLongPressed" />
+                        </Grid.GestureRecognizers>
+                        <Image Source="{Binding Photo.ThumbnailPath}" Aspect="AspectFill" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Label x:Name="Hint" Grid.Row="1" Padding="12,8,12,0" Opacity="0.7" HorizontalTextAlignment="Center" />
+
+        <Grid Grid.Row="2" Padding="12" ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Button x:Name="DeleteButton" Text="Delete" Clicked="OnDeleteClicked" />
+            <Button x:Name="SendButton" Grid.Column="1" Text="Send" Clicked="OnSendClicked" />
+        </Grid>
+    </Grid>
+</ContentPage>
