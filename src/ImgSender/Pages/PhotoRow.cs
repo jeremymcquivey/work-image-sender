@@ -2,9 +2,10 @@ using ImgSender.Core.Photos;
 
 namespace ImgSender.Pages;
 
-public sealed class PhotoRow(Photo photo) : BindableObject
+public sealed class PhotoRow(Photo photo, bool isPinned) : BindableObject
 {
     private bool _isSelected;
+    private bool _isPinned = isPinned;
 
     public Photo Photo { get; } = photo;
 
@@ -14,6 +15,16 @@ public sealed class PhotoRow(Photo photo) : BindableObject
         set
         {
             _isSelected = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool IsPinned
+    {
+        get => _isPinned;
+        set
+        {
+            _isPinned = value;
             OnPropertyChanged();
         }
     }

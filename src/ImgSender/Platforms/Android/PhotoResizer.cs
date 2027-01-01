@@ -23,6 +23,13 @@ public sealed class PhotoResizer : IPhotoResizer
         }
     }
 
+    public Size Measure(byte[] jpeg)
+    {
+        using var options = new BitmapFactory.Options { InJustDecodeBounds = true };
+        BitmapFactory.DecodeByteArray(jpeg, 0, jpeg.Length, options);
+        return new(options.OutWidth, options.OutHeight);
+    }
+
     private sealed class ScaleDown(int maxEdge) : Java.Lang.Object, ImageDecoder.IOnHeaderDecodedListener
     {
         public void OnHeaderDecoded(ImageDecoder decoder, ImageDecoder.ImageInfo info, ImageDecoder.Source source)

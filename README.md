@@ -3,7 +3,7 @@
 Take work photos and text them to coworkers without the photos landing in the phone's gallery or cloud backup.
 
 - **Camera**: take one or more photos, then Send.
-- **Photos**: tap a photo to see it full screen, or hold to select photos to send or delete. You can also empty the folder.
+- **Photos**: tap a photo to see it full screen, where you can pinch to zoom and drag to pan. Hold to select photos to send, pin or delete. Emptying the folder deletes everything except pinned photos.
 - **Coworkers**: your short list of who to send to. Add people from the phone's contacts or type them in. Names and numbers are copied, so if a contact changes, edit or re-add them here.
 
 Photos live in the app's private storage. Uninstalling the app or clearing its data deletes them, along with the coworker list.

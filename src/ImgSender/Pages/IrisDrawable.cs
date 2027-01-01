@@ -41,8 +41,6 @@ public sealed class IrisDrawable : IDrawable
         canvas.DrawCircle(center, iris);
         canvas.Alpha = 1;
 
-        var flash = Time < Snap ? 0 : MathF.Pow(1 - Phase(Snap, Snap + 0.45f), 2);
-        Cover(canvas, area, Colors.White, flash * 0.95f);
         Cover(canvas, area, Colors.Black, Phase(3.1f, 3.45f));
     }
 

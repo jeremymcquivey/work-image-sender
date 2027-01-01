@@ -63,6 +63,61 @@ public sealed class CoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Pinned_photos_survive_emptying()
+    {
+        var store = new PhotoStore(_dir);
+        var kept = await store.AddAsync(new MemoryStream([1]), _ => [9]);
+        var unpinned = await store.AddAsync(new MemoryStream([2]), _ => [9]);
+        store.SetPinned(kept, true);
+        store.SetPinned(unpinned, true);
+        store.SetPinned(unpinned, false);
+
+        store = new PhotoStore(_dir);
+        Assert.True(store.IsPinned(kept));
+        Assert.False(store.IsPinned(unpinned));
+        store.Empty();
+        Assert.Equal([kept], store.All);
+        Assert.True(File.Exists(kept.ThumbnailPath));
+        Assert.True(store.IsPinned(kept));
+
+        store.Delete(kept);
+        Assert.Empty(Directory.GetFiles(_dir, "*", SearchOption.AllDirectories));
+    }
+
+    [Fact]
+    public void Zoom_keeps_the_pinched_point_in_place_and_resets()
+    {
+        var zoom = new PhotoZoom();
+        zoom.Reset(400, 800, 3000, 3000); // Fits as 400x400, centered.
+        zoom.ZoomBy(4, 300, 450);
+
+        // The point 100 right of and 50 below center is now 4 times as far out, less the offset.
+        Assert.Equal((4, -300, -150), (zoom.Scale, zoom.X, zoom.Y));
+        Assert.Equal((100, 50), (100 * zoom.Scale + zoom.X, 50 * zoom.Scale + zoom.Y));
+
+        zoom.Reset(400, 800, 3000, 3000);
+        Assert.Equal((1, 0, 0), (zoom.Scale, zoom.X, zoom.Y));
+    }
+
+    [Fact]
+    public void Zoom_stays_within_limits()
+    {
+        var zoom = new PhotoZoom();
+        zoom.Reset(400, 800, 3000, 3000);
+        zoom.PanBy(50, 50);
+        Assert.Equal((0, 0), (zoom.X, zoom.Y));
+
+        zoom.ZoomBy(3, 200, 400); // 1200x1200 in a 400x800 view.
+        zoom.PanBy(5000, -5000);
+        Assert.Equal((400, -200), (zoom.X, zoom.Y));
+
+        zoom.ZoomBy(100, 200, 400);
+        Assert.Equal(PhotoZoom.MaxScale, zoom.Scale);
+        zoom.ZoomBy(0.001, 0, 0);
+        Assert.Equal((1, 0, 0), (zoom.Scale, zoom.X, zoom.Y));
+    }
+
+    [Fact]
     public async Task Failed_thumbnail_leaves_nothing_behind()
     {
         var store = new PhotoStore(_dir);

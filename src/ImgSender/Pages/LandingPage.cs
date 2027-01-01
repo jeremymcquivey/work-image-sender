@@ -63,7 +63,7 @@ public sealed class LandingPage : ContentPage
         _iris.Time = time;
         _canvas.Invalidate();
 
-        // The title rises in after the flash and is gone before the dive through the lens.
+        // The title rises in after the shutter snaps and is gone before the dive through the lens.
         var rise = Math.Clamp((time - 1.7) / 0.6, 0, 1);
         _title.Opacity = rise * (1 - Math.Clamp((time - 2.8) / 0.25, 0, 1));
         _title.TranslationY = 28 * Math.Pow(1 - rise, 3);
