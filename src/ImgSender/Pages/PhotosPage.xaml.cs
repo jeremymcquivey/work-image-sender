@@ -20,6 +20,8 @@ public partial class PhotosPage : ContentPage
 
     private List<Photo> Selected => _rows.Where(r => r.IsSelected).Select(r => r.Photo).ToList();
 
+    private bool AllSelectedPinned => Selected.Count > 0 && _rows.Where(r => r.IsSelected).All(r => r.IsPinned);
+
     protected override void OnAppearing()
     {
         base.OnAppearing();
@@ -40,7 +42,7 @@ public partial class PhotosPage : ContentPage
 
     private void Refresh()
     {
-        List.ItemsSource = _rows = _photos.All.Select(p => new PhotoRow(p)).ToList();
+        List.ItemsSource = _rows = _photos.All.Select(p => new PhotoRow(p, _photos.IsPinned(p))).ToList();
         UpdateButtons();
     }
 
@@ -54,7 +56,8 @@ public partial class PhotosPage : ContentPage
     private void UpdateButtons()
     {
         var count = Selected.Count;
-        DeleteButton.IsEnabled = SendButton.IsEnabled = count > 0;
+        DeleteButton.IsEnabled = PinButton.IsEnabled = SendButton.IsEnabled = count > 0;
+        PinButton.Text = AllSelectedPinned ? "Unpin" : "Pin";
         Hint.Text = count > 0 ? $"{count} selected" : "Tap to view, hold to select";
         Hint.IsVisible = _rows.Count > 0;
     }
@@ -107,10 +110,24 @@ public partial class PhotosPage : ContentPage
         await Shell.Current.GoToAsync("send");
     }
 
+    private void OnPinClicked(object? sender, EventArgs e)
+    {
+        // With a mix of pinned and unpinned, pin them all.
+        var pin = !AllSelectedPinned;
+        foreach (var row in _rows.Where(r => r.IsSelected))
+        {
+            _photos.SetPinned(row.Photo, pin);
+            row.IsPinned = pin;
+        }
+        ClearSelection();
+    }
+
     private async void OnDeleteClicked(object? sender, EventArgs e)
     {
         var selected = Selected;
-        if (!await DisplayAlertAsync("Delete photos", $"Delete {selected.Count} selected?", "Delete", "Cancel"))
+        var pinned = selected.Count(_photos.IsPinned);
+        var note = pinned > 0 ? $" This includes {pinned} pinned." : "";
+        if (!await DisplayAlertAsync("Delete photos", $"Delete {selected.Count} selected?{note}", "Delete", "Cancel"))
             return;
         foreach (var photo in selected)
         {
@@ -122,11 +139,24 @@ public partial class PhotosPage : ContentPage
 
     private async void OnEmptyClicked(object? sender, EventArgs e)
     {
-        var count = _photos.All.Count;
-        if (count == 0 || !await DisplayAlertAsync("Empty folder", $"Permanently delete all {count} photos?", "Delete all", "Cancel"))
+        var all = _photos.All;
+        var unpinned = all.Where(p => !_photos.IsPinned(p)).ToList();
+        var pinned = all.Count - unpinned.Count;
+        if (unpinned.Count == 0)
+        {
+            if (pinned > 0)
+                await DisplayAlertAsync("Empty folder", "Every photo is pinned, so there's nothing to delete.", "OK");
+            return;
+        }
+
+        var question = pinned == 0
+            ? $"Permanently delete all {unpinned.Count} photos?"
+            : $"Permanently delete {unpinned.Count} unpinned? Pinned photos ({pinned}) are kept.";
+        if (!await DisplayAlertAsync("Empty folder", question, "Delete", "Cancel"))
             return;
         _photos.Empty();
-        _draft.Photos.Clear();
+        foreach (var photo in unpinned)
+            _draft.Photos.Remove(photo);
         Refresh();
     }
 }
